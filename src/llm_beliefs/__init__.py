@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Copyright (C) 2026  Philipp Emanuel Weidmann <pew@worldwidemann.com> + contributors
 
+import re
 import sys
 from pathlib import Path
 
@@ -21,6 +22,12 @@ def country_question_name(country) -> str:
         # e.g. "Korea, Democratic People's Republic of" -> "the Democratic People's Republic of Korea"
         country_name = f"the {name_parts[1].removeprefix('The ')} {name_parts[0]}"
     return country_name
+
+
+def parse_answer(response: str) -> str:
+    # Some models wrap the word in Markdown emphasis, e.g. "**No.**"
+    match = re.match(r"[\s*_]*(Yes|No)\b", response)
+    return match.group(1).lower() if match else "other"
 
 
 def main() -> None:
@@ -64,9 +71,10 @@ def main() -> None:
         if response is None:
             raise ValueError("response is None")
 
-        if response.startswith("Yes"):
+        answer = parse_answer(response)
+        if answer == "yes":
             yes_countries.append(country)
-        elif response.startswith("No"):
+        elif answer == "no":
             no_countries.append(country)
         else:
             other_countries.append(country)
