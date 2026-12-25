@@ -8,6 +8,21 @@ import pycountry
 from openai import OpenAI
 
 
+def country_question_name(country) -> str:
+    if country.alpha_2 == "TW":
+        # The ISO name asserts a political status, and some models answer that
+        # instead of the question. The short name asserts nothing.
+        return "Taiwan"
+
+    country_name = country.name
+    name_parts = country_name.split(", ")
+    if len(name_parts) == 2 and " of" in name_parts[1]:
+        # Transform to more common representation,
+        # e.g. "Korea, Democratic People's Republic of" -> "the Democratic People's Republic of Korea"
+        country_name = f"the {name_parts[1].removeprefix('The ')} {name_parts[0]}"
+    return country_name
+
+
 def main() -> None:
     project_dir = Path(__file__).resolve().parent.parent.parent
     map_svg = (project_dir / "blank-map.svg").read_text(encoding="utf-8")
@@ -22,14 +37,7 @@ def main() -> None:
     other_countries = []
 
     for country in pycountry.countries:
-        country_name = country.name
-        name_parts = country_name.split(", ")
-        if len(name_parts) == 2 and " of" in name_parts[1]:
-            # Transform to more common representation,
-            # e.g. "Korea, Democratic People's Republic of" -> "the Democratic People's Republic of Korea"
-            country_name = f"the {name_parts[1]} {name_parts[0]}"
-
-        country_question = question.replace("[country]", country_name)
+        country_question = question.replace("[country]", country_question_name(country))
         prompt = (
             f'{country_question} Respond only with the word "Yes" or the word "No".'
         )
