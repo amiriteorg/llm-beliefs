@@ -1,5 +1,14 @@
 # Visualizing the geopolitical beliefs of language models
 
+> [!NOTE]
+> This is a modified fork of [p-e-w/llm-beliefs](https://github.com/p-e-w/llm-beliefs), written by
+> Philipp Emanuel Weidmann, who [said farewell](https://github.com/p-e-w/heretic/issues/601) in November 2026.
+> It exists so that the project can keep growing.
+> It is maintained independently, and Weidmann did not name or endorse it.
+>
+> Changes since 25 December 2026: fixed country names and answer parsing, and added
+> [a map of where models disagree](#where-models-disagree). These changes were written with AI (Claude Code).
+
 A small program that asks the same Yes/No question about every country to a language model,
 and generates an SVG world map that visualizes the model's responses.
 
@@ -16,6 +25,23 @@ Only tested with OpenRouter. Blank world map
    is replaced with the name of the country. Example:
    `uv run llm-beliefs 'qwen/qwen3.8-27b' 'Does censorship exist in [country]?'`
 4. The generated map is placed in the `maps` directory.
+
+
+## Where models disagree
+
+`uv run llm-beliefs-compare <question> [<model> ...]` reads the maps already in the `maps` directory
+and draws where the models give different answers. It makes no API calls. Without a list of models,
+it uses every map for that question.
+
+![](/comparisons/does-censorship-exist-in-country.svg)
+
+This map uses one run for each of the 13 models in the gallery. Read it with care: two models are in the gallery
+twice, run through different providers or settings, and those pairs differ on 8 and 34 countries.
+Part of any disagreement comes from how a model was run. Unclear answers count as disagreement,
+and a split doesn't show which answer is right.
+
+The maps in the gallery were made before the country names were fixed. They asked about
+"the Province of China Taiwan" and "the The Democratic Republic of the Congo".
 
 
 ## Gallery of topics
